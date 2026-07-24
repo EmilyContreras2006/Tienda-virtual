@@ -1,0 +1,558 @@
+<script>
+  import { fade } from 'svelte/transition';
+  // Importamos todo el módulo de lógica reactiva de Svelte 5
+  import * as state from './dashboardState.svelte.js';
+</script>
+
+<link rel="stylesheet" href="./dashboardStyles.css">
+
+<main class="dashboard-container">
+  
+  {#if state.vistaActiva === null}
+    <header class="header">
+      <h1>{state.sistema} <span class="dot">.</span></h1>
+      <p>Bienvenido</p>
+    </header>
+
+    <section class="grid-menu">
+      {#each state.modulos as modulo}
+        <button class="glass-card" onclick={() => state.vistaActiva = modulo.nombre}>
+          <h3>{modulo.nombre}</h3>
+          <div class="line"></div>
+        </button>
+      {/each}
+    </section>
+
+  {:else if state.vistaActiva === "INPUT"}
+    <div class="pantalla-nueva" transition:fade>
+      <nav class="nav-interna">
+        <button class="back-btn" onclick={state.cerrarSeccion}>← Volver</button>
+        <h2 class="titulo-editor">Editor de Componentes: {state.vistaActiva}</h2>
+      </nav>
+
+      <div class="scroll-view">
+        <div class="contenido-ventana">
+          <div class="panel-editor">
+            <h3 class="magenta-title">Reglas y Tamaño</h3>
+            
+            <div class="seccion-input">
+              <p class="label-texto-dark">Validación de contenido:</p>
+              <select class="input-config" bind:value={state.tipoContenido}>
+                <option value="alphanumeric">Alfanumérico</option>
+                <option value="text">Solo Letras (Bloquear Números)</option>
+                <option value="number">Solo Números</option>
+              </select>
+            </div>
+
+            <div class="seccion-input">
+              <p class="label-texto-dark">Texto guía (Placeholder):</p>
+              <input 
+                type="text" 
+                class="input-config" 
+                bind:value={state.placeholderConfig} 
+                placeholder="Ej: Escribe aquí..." 
+              />
+            </div>
+
+            <div class="seccion-input check-row">
+              <input type="checkbox" id="spec" bind:checked={state.permitirEspeciales} />
+              <label for="spec" class="label-texto-dark" style="margin: 0;">Admitir especiales</label>
+            </div>
+
+            <div class="seccion-input" style="display: flex; gap: 10px;">
+              <div style="flex: 1;">
+                <p class="label-texto-dark">Mín. caracteres:</p>
+                <input type="number" class="input-config" bind:value={state.minLength} min="0" />
+              </div>
+              <div style="flex: 1;">
+                <p class="label-texto-dark">Máx. caracteres:</p>
+                <input type="number" class="input-config" bind:value={state.maxLength} min="1" />
+              </div>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #333; margin: 20px 0;" />
+
+            <div class="seccion-input">
+              <p class="label-texto-dark">Ancho del Input: {state.anchoGrupo}%</p>
+              <input type="range" min="40" max="100" bind:value={state.anchoGrupo} class="range-pink" />
+            </div>
+            <div class="seccion-input">
+              <p class="label-texto-dark">Altura (Padding): {state.alturaInput}px</p>
+              <input type="range" min="8" max="32" bind:value={state.alturaInput} class="range-pink" />
+            </div>
+          </div>
+
+          <div class="panel-preview">
+            <div class="card-blanca">
+              <span class="tag-preview">Preview Final</span>
+              <div class="header-preview-card">
+                <h2 class="titulo-preview-card">Componente Input</h2>
+                <p class="subtitulo-preview-card">Visualización en Sistema</p>
+              </div>
+
+              <div class="wrapper-input-dinamico">
+                <div class="info-superior-input">
+                  <span class="char-count-final" class:text-red={state.errorMax}>
+                    {state.textoConfig.length} caracteres detectados
+                  </span>
+                </div>
+
+                {#if state.hayCualquierError}
+                  <div class="error-tooltip-figma" transition:fade={{ duration: 150 }}>
+                    <div class="error-icono-circular">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#ffffff" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+                        <line x1="18" y1="6" x2="6" y2="18"></line>
+                        <line x1="6" y1="6" x2="18" y2="18"></line>
+                      </svg>
+                    </div>
+                    <span class="error-texto-figma">{state.mensajeAMostrar}</span>
+                  </div>
+                {/if}
+
+                <input 
+                  type="text" 
+                  class="input-estilo-final" 
+                  class:error-active={state.hayCualquierError}
+                  placeholder={state.placeholderConfig}
+                  style="width: {state.anchoGrupo}%; padding: {state.alturaInput}px 16px;"
+                  value={state.textoConfig}
+                  oninput={state.manejarEntrada}
+                />
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  {:else if state.vistaActiva === "INPUT RANGE"}
+    <div class="pantalla-nueva" transition:fade>
+      <nav class="nav-interna">
+        <button class="back-btn" onclick={state.cerrarSeccion}>← Volver</button>
+        <h2 class="titulo-editor">Editor de Componentes: {state.vistaActiva}</h2>
+      </nav>
+
+      <div class="scroll-view">
+        <div class="contenido-ventana">
+          <div class="panel-preview">
+            <div class="card-blanca card-range-ajustada">
+              <span class="tag-preview">Preview & Config</span>
+              <div class="header-preview-card">
+                <h2 class="titulo-preview-card">Componente Input Range</h2>
+                <p class="subtitulo-preview-card">Input Abierto</p>
+                
+                <div style="display: flex; gap: 10px; width: 100%; margin-top: 15px; margin-bottom: 15px;">
+                  <div class="mini-sel-container">
+                    <select class="mini-sel-nav" bind:value={state.mesSeleccionado}>
+                      {#each state.meses as mes, i}
+                        <option value={i}>{mes}</option>
+                      {/each}
+                    </select>
+                    <span class="arrow-icon">▼</span>
+                  </div>
+
+                  <div class="mini-sel-container">
+                    <select class="mini-sel-nav" bind:value={state.anioSeleccionado}>
+                      {#each state.anios as anio}
+                        <option value={anio}>{anio}</option>
+                      {/each}
+                    </select>
+                    <span class="arrow-icon">▼</span>
+                  </div>
+                </div>
+
+                <div class="indicador-rango-interno"></div>
+              </div>
+
+              <div class="calendario-visual-box">
+                <div class="calendario-mini-nav">
+                  <div class="bloque-fecha">
+                    <span class="label-f">Desde</span>
+                    <span class="valor-f">
+                      {state.diaInicio ? (state.diaInicio < 10 ? '0' + state.diaInicio : state.diaInicio) : '__'}/{state.mesSeleccionado + 1 < 10 ? '0' + (state.mesSeleccionado + 1) : state.mesSeleccionado + 1}/{state.anioSeleccionado}
+                    </span>
+                  </div>
+
+                  <div class="bloque-fecha">
+                    <span class="label-f">Hasta</span>
+                    <span class="valor-f">
+                      {state.diaFin ? (state.diaFin < 10 ? '0' + state.diaFin : state.diaFin) : '__'}/{state.mesSeleccionado + 1 < 10 ? '0' + (state.mesSeleccionado + 1) : state.mesSeleccionado + 1}/{state.anioSeleccionado}
+                    </span>
+                  </div>
+                </div>
+                <div class="grid-dias-range">
+                  {#each ['L','M','M','J','V','S','D'] as d}
+                    <div class="dia-label-head">{d}</div>
+                  {/each}
+                  {#each Array(31) as _, i}
+                    {@const dia = i + 1}
+                    {@const esExtremo = dia === state.diaInicio || dia === state.diaFin}
+                    {@const estaEnRango = state.diaFin !== null && dia > state.diaInicio && dia < state.diaFin}
+
+                    {@const hoy = new Date()}
+                    {@const hoyInicio = new Date(hoy.getFullYear(), hoy.getMonth(), hoy.getDate())}
+                    {@const fechaCelda = new Date(state.anioSeleccionado, state.mesSeleccionado, dia)}
+
+                    {@const esPasada = fechaCelda < hoyInicio}
+                    {@const esFutura = fechaCelda > hoyInicio}
+
+                    {@const bloqueado = (esPasada && !state.permitirPasadas) || (esFutura && !state.permitirFuturas)}
+
+                    <button class="dia-celda" 
+                         class:rango-activo={estaEnRango || esExtremo}
+                         class:punto-fijo={esExtremo}
+                         class:fecha-bloqueada={bloqueado}
+                         disabled={bloqueado}
+                         style="--rango-color: {state.colorRango}; --texto-dinamico: {esExtremo ? state.colorTextoRango : 'inherit'}; aspect-ratio: 1; border-radius: 50% !important; opacity: {bloqueado ? 0.3 : 1}; cursor: {bloqueado ? 'not-allowed' : 'pointer'};"
+                         onclick={() => state.seleccionarDia(dia)}>
+                      {dia < 10 ? '0' + dia : dia}
+                    </button>
+                  {/each}
+                </div>
+              </div>
+
+              <div class="controles-integrados">
+                <div class="seccion-input-unificado">
+                  <p class="label-texto-dark">Input cerrado y con fechas establecidas</p>
+                  
+                  <div class="input-rango-unificado">
+                    <span class="texto-rango-valores">
+                      {#if state.diaInicio}
+                        {state.diaInicio < 10 ? '0' + state.diaInicio : state.diaInicio} de {state.meses[state.mesSeleccionado]} de {state.anioSeleccionado}
+                        {#if state.diaFin}
+                          - {state.diaFin < 10 ? '0' + state.diaFin : state.diaFin} de {state.meses[state.mesSeleccionado]} de {state.anioSeleccionado}
+                        {/if}
+                      {:else}
+                        Selecciona tu opción
+                      {/if}
+                    </span>
+                    <span class="icono-calendario-svg">
+                      <svg xmlns="http://www.w3.org/2000/svg" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2" ry="2"></rect><line x1="16" y1="2" x2="16" y2="6"></line><line x1="8" y1="2" x2="8" y2="6"></line><line x1="3" y1="10" x2="21" y2="10"></line></svg>
+                    </span>
+                  </div>
+                </div>
+
+                <div class="config-footer" style="display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; margin-top: 15px;">
+                  <div style="flex: 1;">
+                    <div class="check-row" style="margin-bottom: 5px;">
+                      <input type="checkbox" id="past" bind:checked={state.permitirPasadas} />
+                      <label for="past" class="label-texto-dark" style="margin: 0;">Permitir fechas pasadas</label>
+                    </div>
+                    <div class="check-row">
+                      <input type="checkbox" id="future" bind:checked={state.permitirFuturas} />
+                      <label for="future" class="label-texto-dark" style="margin: 0;">Permitir fechas futuras</label>
+                    </div>
+                  </div>
+
+                  <div class="color-picker-box">
+                    <p class="label-texto-dark">Color:</p>
+                    <input type="color" bind:value={state.colorRango} class="color-input" />
+                  </div>
+                </div>
+              </div>
+
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  {:else if state.vistaActiva === "SELECT"}
+    <div class="pantalla-nueva" transition:fade>
+      <nav class="nav-interna">
+        <button class="back-btn" onclick={state.cerrarSeccion}>← Volver</button>
+        <h2 class="titulo-editor">Editor de Componentes: SELECT</h2>
+      </nav>
+
+      <div class="scroll-view">
+        <div class="contenido-ventana">
+          <div class="panel-editor">
+            <h3 class="magenta-title">Propiedades del Módulo</h3>
+            
+            <div class="seccion-input check-row">
+              <input type="checkbox" id="opt-search" bind:checked={state.sel_incluirBuscador} />
+              <label for="opt-search" class="label-texto-dark">Habilitar Buscador</label>
+            </div>
+
+            <div class="seccion-input check-row">
+              <input type="checkbox" id="opt-multi" bind:checked={state.sel_modoMultiple} />
+              <label for="opt-multi" class="label-texto-dark">Selección Múltiple</label>
+            </div>
+
+            <hr style="border: 0; border-top: 1px solid #333; margin: 20px 0;" />
+
+            <div class="seccion-input">
+              <p class="label-texto-dark">Ancho del Componente: {state.sel_anchoGlobal}%</p>
+              <input type="range" min="40" max="100" bind:value={state.sel_anchoGlobal} class="range-pink" />
+            </div>
+          </div>
+
+          <div class="panel-preview">
+            <div class="card-blanca" style="min-height: 550px;">
+              <span class="tag-preview">Entorno de Pruebas</span>
+              <div class="header-preview-card">
+                <h2 class="titulo-preview-card">Vista Previa</h2>
+                <p class="subtitulo-preview-card">Componente dinámico escalable</p>
+              </div>
+
+              <div class="ux-select-wrapper" style="width: {state.sel_anchoGlobal}%;">
+                <div class="ux-sel-header">
+                  <span style="display: block; white-space: nowrap; overflow: hidden; text-overflow: ellipsis;">
+                    {#if state.sel_modoMultiple}
+                      {state.sel_seleccionMultiple.length > 0 
+                        ? state.sel_itemsData.filter(o => state.sel_seleccionMultiple.includes(o.id)).map(o => o.label).join(', ') 
+                        : 'Seleccione opciones...'}
+                    {:else}
+                      {state.sel_seleccionSimple ? state.sel_itemsData.find(o => o.id === state.sel_seleccionSimple).label : 'Seleccione una opción...'}
+                    {/if}
+                  </span>
+                  <span class="ux-sel-arrow">▼</span>
+                </div>
+
+                <div class="ux-sel-content">
+                  {#if state.sel_incluirBuscador}
+                    <div class="ux-sel-search-field" transition:fade={{duration: 100}}>
+                      <div style="position: relative; width: 100%; display: flex; align-items: center;">
+                        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="#888888" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" style="position: absolute; left: 12px; pointer-events: none;">
+                          <circle cx="11" cy="11" r="8"></circle>
+                          <line x1="21" y1="21" x2="16.65" y2="16.65"></line>
+                        </svg>
+                        <input 
+                          type="text" 
+                          placeholder="Filtrar resultados..." 
+                          bind:value={state.sel_valorBusqueda} 
+                          style="padding-left: 36px; width: 100%;"
+                        />
+                      </div>
+                    </div>
+                  {/if}
+
+                  <div class="ux-sel-options-container">
+                    {#each state.sel_datosFiltrados as item}
+                      <button 
+                        class="ux-sel-item-btn" 
+                        class:is-active={state.sel_modoMultiple ? state.sel_seleccionMultiple.includes(item.id) : state.sel_seleccionSimple === item.id}
+                        onclick={() => {
+                          if (state.sel_modoMultiple) {
+                            if (state.sel_seleccionMultiple.includes(item.id)) {
+                              state.sel_seleccionMultiple = state.sel_seleccionMultiple.filter(i => i !== item.id);
+                            } else {
+                              state.sel_seleccionMultiple = [...state.sel_seleccionMultiple, item.id];
+                            }
+                          } else {
+                            state.sel_seleccionSimple = item.id;
+                          }
+                        }}
+                      >
+                        {item.label}
+                        {#if (state.sel_modoMultiple && state.sel_seleccionMultiple.includes(item.id)) || (!state.sel_modoMultiple && state.sel_seleccionSimple === item.id)}
+                          <span style="font-weight: bold;">✓</span>
+                        {/if}
+                      </button>
+                    {/each}
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+  {:else if state.vistaActiva === "TABLA"}
+    <div class="pantalla-nueva" transition:fade>
+      <nav class="nav-interna">
+        <button class="back-btn" onclick={state.cerrarSeccion}>← Volver</button>
+        <h2 class="titulo-editor">Editor de Componentes: TABLA</h2>
+      </nav>
+      <div class="scroll-view">
+        <div class="contenido-ventana" style="display: flex; gap: 24px; align-items: flex-start; width: 100%; max-width: 1400px; margin: 0 auto;">
+          
+          <div class="panel-editor" style="flex-shrink: 0; width: 320px;">
+            <h3 class="magenta-title">Estructura de Columnas</h3>
+
+            <div class="seccion-input" style="background: #222; padding: 12px; border-radius: 12px; margin-bottom: 15px;">
+              <label class="label-texto-dark" for="col-label-input">Nueva Columna</label>
+              <input id="col-label-input" type="text" class="input-config" bind:value={state.nuevaEtiqueta} placeholder="Ej: Edad / Cédula" style="margin-bottom: 6px;" />
+              <input type="text" class="input-config" bind:value={state.nuevaClave} placeholder="Ej: edad (Clave objeto)" style="margin-bottom: 6px;" />
+
+              <div class="range-row" style="gap: 6px; margin-bottom: 6px;">
+                <select class="input-config" bind:value={state.nuevoTipo} style="background: #2a2a2a; padding: 6px; width: 100%;">
+                  <option value="texto">Texto (Alfabético)</option>
+                  <option value="numero">Número (Menor/Mayor)</option>
+                  <option value="fecha">Fecha</option>
+                  <option value="prioridad">Prioridad</option>
+                </select>
+              </div>
+
+              <label class="label-texto-dark" style="display: flex; align-items: center; gap: 8px; cursor: pointer; margin-bottom: 8px; font-size: 0.8rem;">
+                <input type="checkbox" bind:checked={state.incluirFiltroColumna} style="accent-color: #ff007f;" />
+                Habilitar orden/filtros en esta columna
+              </label>
+
+              <button class="tab-btn-apply" onclick={state.agregarColumna} style="padding: 8px 12px; border-radius: 8px; width: 100%;">+ Añadir Header</button>
+            </div>
+
+            <div class="seccion-input check-row" style="margin-top: 10px; margin-bottom: 15px; background: #222; padding: 12px; border-radius: 12px;">
+              <input type="checkbox" id="form-check" bind:checked={state.incluirFormulario} style="accent-color: #AE6ABF;" />
+              <label for="form-check" class="label-texto-dark" style="margin: 0; font-weight: bold; color: #fff; cursor: pointer;">Inyectar Formulario</label>
+            </div>
+
+            <div class="seccion-input" style="background: #1e1b24; border: 1px dashed #AE6ABF; padding: 12px; border-radius: 12px; margin-bottom: 15px;">
+              <h4 style="color: #00ffcc; font-size: 0.85rem; margin-bottom: 8px; text-transform: uppercase; letter-spacing: 0.5px;">Generador de Filas</h4>
+              <label class="label-texto-dark" for="cant-filas-input">Cantidad de filas a insertar:</label>
+              <div style="display: flex; gap: 8px; margin-top: 4px;">
+                <input id="cant-filas-input" type="number" class="input-config" min="1" max="100" bind:value={state.cantidadFilasAGenerar} style="width: 80px; text-align: center; margin: 0;" />
+                <button class="tab-btn-apply" onclick={state.generarFilasVacias} style="padding: 6px; border-radius: 8px; flex-grow: 1; font-size: 0.8rem; background: #AE6ABF; color: white;">+ Insertar Filas</button>
+              </div>
+            </div>
+
+            <div class="seccion-input" style="margin-bottom: 15px;">
+              <p class="label-texto-dark">Headers Activos ({state.columnas.length})</p>
+              {#each state.columnas as col, idx}
+                <div class="range-row" style="margin-bottom: 6px; background: #2a2a2a; padding: 6px 10px; border-radius: 8px; justify-content: space-between; align-items: center;">
+                  <div style="display: flex; flex-direction: column;">
+                    <span style="color: #fff; font-size: 0.8rem;">{col.etiqueta} <span style="color: #888;">({col.clave})</span></span>
+                  </div>
+                  <button onclick={() => state.eliminarColumna(idx)} style="background: transparent; border: none; color: #ff5555; cursor: pointer; font-weight: bold; font-size: 1.1rem;">×</button>
+                </div>
+              {/each}
+            </div>
+
+            <div class="seccion-input" style="border-top: 1px solid #333; padding-top: 15px;">
+              <input type="range" min="40" max="100" bind:value={state.anchoGrupo} style="width: 100%; display: block;" />
+              <input type="range" min="200" max="600" step="10" bind:value={state.tab_altoPx} style="width: 100%; display: block; margin-top: 10px;" />
+            </div>
+          </div>
+
+          <div class="panel-preview-tabla" style="flex: 1; display: flex; flex-direction: column;">
+            <div class="tab-preview-container-inner" style="width: {state.anchoGrupo}%;">
+              <div class="tbl-wrapper" style="width: 100%;">
+                <input type="text" class="tbl-buscar-input" placeholder="Buscar en registros..." bind:value={state.busquedaGlobal} style="width: 100%; margin-bottom: 15px;" />
+                
+                <div class="tbl-scroll-area" style="max-height: {state.tab_altoPx}px; overflow: auto;">
+                  <table class="tbl-objeto" style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                      <tr>
+                        {#each state.columnas as col}
+                          <th style="padding: 12px 16px; text-align: left; color: #444;">{col.etiqueta}</th>
+                        {/each}
+                        <th style="text-align: center; color: #444;">Acción</th>
+                      </tr>
+                    </thead>
+                    <tbody>
+                      {#each state.obtenerDatosProcesados() as fila, fIdx}
+                        <tr class="tbl-fila-interactiva">
+                          {#each state.columnas as col}
+                            <td style="padding: 6px 10px;">
+                              <input type="text" bind:value={fila[col.clave]} class="input-config-light" style="width: 100%; border: 1px solid #ccc; padding: 6px; border-radius: 8px;" />
+                            </td>
+                          {/each}
+                          <td style="text-align: center;">
+                            <button onclick={() => state.datosFilas = state.datosFilas.filter((_, i) => i !== fIdx)} style="color: #ff5555; background: transparent; border: none; font-size: 1.2rem; cursor: pointer;">×</button>
+                          </td>
+                        </tr>
+                      {/each}
+                    </tbody>
+                  </table>
+                </div>
+
+                <div class="tbl-pagination-footer" style="display: flex; justify-content: space-between; padding: 12px; margin-top: 15px; background: #ddd; border-radius: 12px;">
+                  <span>Filas totales: {state.obtenerDatosProcesados().length}</span>
+                  <div>
+                    <button onclick={state.paginaAnterior}>&lt;</button>
+                    <button onclick={state.paginaSiguiente}>&gt;</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+
+  {:else if state.vistaActiva === "MODAL"}
+    <div class="pantalla-nueva" transition:fade>
+      <nav class="nav-interna">
+        <button class="back-btn" onclick={state.cerrarSeccion}>← Volver</button>
+        <h2 class="titulo-editor">Editor de Componentes: Modales</h2>
+      </nav>
+
+      <div class="scroll-view">
+        <div class="contenido-ventana">
+          <div class="panel-editor">
+            <h3 class="magenta-title">Configuración del Modal</h3>
+            
+            <div class="seccion-input">
+              <label class="label-texto-dark" for="modal-type-select">Variante de Modal</label>
+              <select id="modal-type-select" class="input-config" bind:value={state.tipoModal} onchange={state.alCambiarTipo}>
+                <option value="base">Modal Base (Alineado Izquierda)</option>
+                <option value="success">Modal Éxito (Centrado)</option>
+                <option value="error">Modal Error (Centrado)</option>
+                <option value="info">Modal Información (Centrado)</option>
+              </select>
+            </div>
+
+            <div class="seccion-input check-row">
+              <input type="checkbox" id="center-override-check" bind:checked={state.esCentrado} />
+              <label for="center-override-check" class="label-texto-dark" style="margin: 0;">Forzar Centrado</label>
+            </div>
+
+            <div class="seccion-input">
+              <label class="label-texto-dark" for="modal-title-input">Título</label>
+              <input type="text" id="modal-title-input" class="input-config" bind:value={state.tituloModal} />
+            </div>
+
+            <div class="seccion-input" style="background: #191922; padding: 12px; border-radius: 12px;">
+              <input type="checkbox" id="form-check" bind:checked={state.incluirFormulario} disabled={state.tipoModal !== 'base'} />
+              <label for="form-check" class="label-texto-dark">Inyectar Formulario demo</label>
+              
+              {#if state.incluirFormulario && state.tipoModal === 'base'}
+                <div style="margin-top: 10px;">
+                  {#each state.inputsFormulario as campo, idx}
+                    <div style="margin-bottom: 6px;">
+                      <input type="text" class="input-config" bind:value={campo.label} style="font-size: 0.8rem;" />
+                    </div>
+                  {/each}
+                </div>
+              {/if}
+            </div>
+          </div>
+
+          <div class="panel-preview" style="background: {state.fondoOverlayRGBA}; padding: 60px; border-radius: 24px; min-height: 550px; display: flex; align-items: center;">
+            <div class="mdl-contenedor" class:mdl-centrado={state.esCentrado} style="background-color: {state.fondoModal}; color: {state.colorTextoCuerpoModal}; width: 100%; max-width: 450px; padding: 24px; border-radius: 16px;">
+              
+              <button class="mdl-cerrar-esquina">×</button>
+
+              <div class="mdl-textos">
+                <h2 class="mdl-titulo" style="font-weight: bold; font-size: 1.5rem; margin-bottom: 10px;">{state.tituloModal}</h2>
+              </div>
+
+              {#if state.incluirFormulario && state.tipoModal === 'base'}
+                <div class="mdl-formulario-ranura" style="background: #eddcd2; padding: 16px; border-radius: 12px; margin-top: 15px;">
+                  {#each state.inputsFormulario as campo}
+                    <div style="margin-bottom: 12px; text-align: left;">
+                      <label class="label-texto-dark" style="color: #333; display: block; font-size: 0.85rem; margin-bottom: 4px;">{campo.label}</label>
+                      <input type="text" class="input-config-light" placeholder={campo.placeholder} style="width: 100%; padding: 8px; border-radius: 6px; border: 1px solid #ccc; background: #fff;" />
+                    </div>
+                  {/each}
+                </div>
+              {/if}
+
+              {#if state.botones.length > 0}
+                <div class="mdl-footer" style="margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end;">
+                  {#each state.botones as boton}
+                    <button class="mdl-btn" style="background: {state.colorBotonesModal}; color: white; padding: 10px 16px; border: none; border-radius: 8px; cursor: pointer;">{boton.texto}</button>
+                  {/each}
+                </div>
+              {/if}
+
+            </div>
+          </div>
+
+        </div>
+      </div>
+    </div>
+  {/if}
+</main>
