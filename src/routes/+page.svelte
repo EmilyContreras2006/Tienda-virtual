@@ -1,5 +1,5 @@
 <script lang="ts">
-	import { getProductos, crearProducto } from '$lib/stores/productos.svelte';
+	import { getProductos, crearProducto, eliminarProducto } from '$lib/stores/productos.svelte';
 	import { getUsuarios } from '$lib/stores/auth.svelte';
 	import {
 		Sidebar,
@@ -56,7 +56,12 @@
 	});
 
 	// seed data
-	if (typeof localStorage !== 'undefined' && !localStorage.getItem('app_semilla')) {
+	if (typeof localStorage !== 'undefined' && !localStorage.getItem('app_semilla_v3')) {
+		const existing = getProductos();
+		for (const p of existing) {
+			eliminarProducto(p.id);
+		}
+
 		const prods = [
 			{
 				nombre: 'Camiseta Algodón Premium',
@@ -65,7 +70,7 @@
 				precio: 29.99,
 				stock: 50,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_camiseta.png'
 			},
 			{
 				nombre: 'Chaquetón Invierno Negro',
@@ -74,7 +79,7 @@
 				precio: 89.99,
 				stock: 20,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_chaqueta.png'
 			},
 			{
 				nombre: 'Pantalón Cargo Beige',
@@ -83,7 +88,7 @@
 				precio: 49.99,
 				stock: 35,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_pantalon.png'
 			},
 			{
 				nombre: 'Vestido Floral Primavera',
@@ -92,7 +97,7 @@
 				precio: 39.99,
 				stock: 25,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_vestido.png'
 			},
 			{
 				nombre: 'Zapatillas Urbanas Blancas',
@@ -101,7 +106,7 @@
 				precio: 59.99,
 				stock: 40,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_zapatillas.png'
 			},
 			{
 				nombre: 'Sudadera con Capucha',
@@ -110,7 +115,7 @@
 				precio: 44.99,
 				stock: 30,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_camiseta.png'
 			},
 			{
 				nombre: 'Jeans Rectos Azul',
@@ -119,7 +124,7 @@
 				precio: 54.99,
 				stock: 45,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_pantalon.png'
 			},
 			{
 				nombre: 'Camisa Oxford Blanca',
@@ -128,7 +133,7 @@
 				precio: 34.99,
 				stock: 60,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_camiseta.png'
 			},
 			{
 				nombre: 'Chaqueta Cuero Sintético',
@@ -137,7 +142,7 @@
 				precio: 79.99,
 				stock: 15,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_chaqueta.png'
 			},
 			{
 				nombre: 'Short Deportivo Gris',
@@ -146,7 +151,7 @@
 				precio: 24.99,
 				stock: 55,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_pantalon.png'
 			},
 			{
 				nombre: 'Blazer Elegante Marino',
@@ -155,7 +160,7 @@
 				precio: 69.99,
 				stock: 18,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_chaqueta.png'
 			},
 			{
 				nombre: 'Bufanda de Lana',
@@ -164,13 +169,85 @@
 				precio: 19.99,
 				stock: 80,
 				activo: true,
-				imagen: ''
+				imagen: '/images/prod_vestido.png'
+			},
+			{
+				nombre: 'Vestido Noche Estrellada',
+				descripcion: 'Elegante vestido de noche color oscuro.',
+				categoria: 'Vestidos',
+				precio: 89.99,
+				stock: 10,
+				activo: true,
+				imagen: '/images/prod_vestido.png'
+			},
+			{
+				nombre: 'Zapatillas Running Deportivas',
+				descripcion: 'Zapatillas ligeras para correr y entrenar.',
+				categoria: 'Calzado',
+				precio: 74.99,
+				stock: 42,
+				activo: true,
+				imagen: '/images/prod_zapatillas.png'
+			},
+			{
+				nombre: 'Camiseta Gráfica Vintage',
+				descripcion: 'Camiseta de algodón con estampado retro.',
+				categoria: 'Camisetas',
+				precio: 24.99,
+				stock: 60,
+				activo: true,
+				imagen: '/images/prod_camiseta.png'
+			},
+			{
+				nombre: 'Chaqueta Vaquera Clásica',
+				descripcion: 'Chaqueta de mezclilla azul duradera.',
+				categoria: 'Abrigos',
+				precio: 59.99,
+				stock: 22,
+				activo: true,
+				imagen: '/images/prod_chaqueta.png'
+			},
+			{
+				nombre: 'Pantalón Chino Caqui',
+				descripcion: 'Pantalón cómodo estilo chino color caqui.',
+				categoria: 'Pantalones',
+				precio: 45.99,
+				stock: 38,
+				activo: true,
+				imagen: '/images/prod_pantalon.png'
+			},
+			{
+				nombre: 'Camisa Manga Corta Verano',
+				descripcion: 'Camisa ligera ideal para climas cálidos.',
+				categoria: 'Camisas',
+				precio: 29.99,
+				stock: 50,
+				activo: true,
+				imagen: '/images/prod_camiseta.png'
+			},
+			{
+				nombre: 'Gorra Deportiva Negra',
+				descripcion: 'Gorra ajustable para protegerse del sol.',
+				categoria: 'Accesorios',
+				precio: 15.99,
+				stock: 100,
+				activo: true,
+				imagen: '/images/prod_chaqueta.png'
+			},
+			{
+				nombre: 'Conjunto Deportivo Mujer',
+				descripcion: 'Top y leggings deportivos para yoga o gimnasio.',
+				categoria: 'Deportes',
+				precio: 49.99,
+				stock: 28,
+				activo: true,
+				imagen: '/images/prod_vestido.png'
 			}
 		];
 		for (const p of prods) {
 			crearProducto(p);
 		}
-		localStorage.setItem('app_semilla', '1');
+		localStorage.setItem('app_semilla_v3', '1');
 	}
 
 	let nuevos = $derived(productos.slice(0, 4));
