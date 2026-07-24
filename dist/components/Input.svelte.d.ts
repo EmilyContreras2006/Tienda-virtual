@@ -1,0 +1,23 @@
+type $$ComponentProps = {
+    value?: string;
+    placeholder?: string;
+    type?: 'alphanumeric' | 'text' | 'number' | 'email' | 'url' | 'tel';
+    allowSpecialChars?: boolean;
+    minLength?: number;
+    maxLength?: number;
+    pattern?: string;
+    patternMessage?: string;
+    errorMessage?: string;
+    width?: number;
+    paddingY?: number;
+    required?: boolean;
+    disabled?: boolean;
+    readonly?: boolean;
+    autocomplete?: string;
+    name?: string;
+    showCharCount?: boolean;
+    oninput?: (value: string) => void;
+};
+declare const Input: import("svelte").Component<$$ComponentProps, {}, "value">;
+type Input = ReturnType<typeof Input>;
+export default Input;
