@@ -334,12 +334,21 @@
 	let arrowRightIcon =
 		'<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round"><polyline points="9 18 15 12 9 6"/></svg>';
 
-	let promos = [
+	let isMobile = $state(false);
+	function updateIsMobile() {
+		isMobile = window.innerWidth <= 768;
+	}
+	if (typeof window !== 'undefined') {
+		updateIsMobile();
+		window.addEventListener('resize', updateIsMobile);
+	}
+
+	let promos = $derived([
 		{
 			id: 1,
 			title: 'Nueva Colección',
 			description: 'Descubre las últimas tendencias en ropa moderna',
-			image: '/images/banner1.webp',
+			image: isMobile ? '/images/Banner1small.png' : '/images/banner1.jpg',
 			buttonText: 'Ver más',
 			textColor: '#fff',
 			buttonColor: '#000'
@@ -348,7 +357,7 @@
 			id: 2,
 			title: 'Hasta 50% OFF',
 			description: 'Ofertas especiales en ropa casual y deportiva',
-			image: '/images/banner2.webp',
+			image: isMobile ? '/images/Banner2small.png' : '/images/banner2.jpg',
 			buttonText: 'Comprar',
 			textColor: '#fff',
 			buttonColor: '#000'
@@ -357,7 +366,7 @@
 			id: 3,
 			title: 'Estilo Formal',
 			description: 'Elegancia para cada ocasión',
-			image: '/images/banner1.webp',
+			image: isMobile ? '/images/Banner1small.png' : '/images/banner1.jpg',
 			buttonText: 'Explorar',
 			textColor: '#fff',
 			buttonColor: '#000'
@@ -366,12 +375,12 @@
 			id: 4,
 			title: 'Moda Fiesta',
 			description: 'Brilla en tus eventos con nuestros looks',
-			image: '/images/banner2.webp',
+			image: isMobile ? '/images/Banner2small.png' : '/images/banner2.jpg',
 			buttonText: 'Ver colección',
 			textColor: '#fff',
 			buttonColor: '#000'
 		}
-	];
+	]);
 </script>
 
 <div class="tienda-wrapper" class:dark={darkMode}>
@@ -441,7 +450,7 @@
 					Descubre nuestra colección de ropa moderna y elegante. Desde casual hasta formal, tenemos
 					el estilo perfecto para cada ocasión.
 				</p>
-				<div style="width: 50%;">
+				<div class="hero-btn-wrapper">
 					<Button
 						text="Ver Colección"
 						onclick={() =>
@@ -857,6 +866,7 @@
 		background: var(--bg);
 		min-height: 100vh;
 		color: var(--text);
+		overflow-x: hidden;
 		transition:
 			background 0.3s,
 			color 0.3s;
@@ -1028,6 +1038,9 @@
 		line-height: 1.6;
 		max-width: 480px;
 	}
+	.hero-btn-wrapper {
+		width: 50%;
+	}
 	.hero-stats {
 		display: flex;
 		gap: 40px;
@@ -1114,14 +1127,31 @@
 		.hero-title {
 			font-size: clamp(2rem, 10vw, 3.5rem);
 		}
+		.hero-btn-wrapper {
+			width: 100%;
+		}
+		.hero-btn-wrapper :global(.btn-final) {
+			padding: 12px 24px !important;
+			font-size: 15px !important;
+		}
 		.hero-stats {
 			gap: 24px;
 		}
 		.search-box {
-			width: 140px;
+			width: 120px;
+		}
+		.search-box :global(.input-estilo-final) {
+			padding: 8px 12px !important;
+			font-size: 0.85rem !important;
 		}
 		.nav-logo {
 			height: 26px;
+		}
+	}
+	@media (max-width: 480px) {
+		.search-box {
+			width: 100%;
+			max-width: 130px;
 		}
 	}
 	.brands-bar {
@@ -1149,9 +1179,12 @@
 	}
 	@media (max-width: 768px) {
 		.brands-logos {
-			gap: 20px;
+			gap: 28px;
 			justify-content: center;
 			flex-wrap: wrap;
+		}
+		.brand-logo {
+			height: 24px;
 		}
 	}
 	.section {
@@ -1165,6 +1198,12 @@
 		font-weight: 900;
 		color: var(--text);
 		text-align: center;
+	}
+	@media (max-width: 768px) {
+		.section-title {
+			font-size: 1.6rem;
+			margin: 0 0 20px;
+		}
 	}
 	.cards-carousel {
 		display: flex;
@@ -1474,9 +1513,17 @@
 		.faq-section {
 			width: 90vw;
 		}
+		.promo-carousel :global(.carousel-container) {
+			height: 250px !important;
+		}
 		.footer-inner {
 			flex-direction: column;
 			gap: 24px;
+		}
+	}
+	@media (max-width: 480px) {
+		.promo-carousel :global(.carousel-container) {
+			height: 300px !important;
 		}
 	}
 	@media (max-width: 768px) {

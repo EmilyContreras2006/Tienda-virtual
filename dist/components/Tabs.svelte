@@ -142,6 +142,12 @@
 		border-bottom: 2px solid #e5e7eb;
 		width: 100%;
 		position: relative;
+		overflow-x: auto;
+		-webkit-overflow-scrolling: touch;
+		scrollbar-width: none;
+	}
+	.tabs-linea::-webkit-scrollbar {
+		display: none;
 	}
 
 	.tab-btn-linea {
