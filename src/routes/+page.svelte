@@ -52,6 +52,12 @@
 		if (sidebarSelected === 'Panel Admin') {
 			sidebarOpen = false;
 			goto('/admin');
+		} else if (sidebarSelected === 'Categorías') {
+			sidebarOpen = false;
+			document.getElementById('categorias-section')?.scrollIntoView({ behavior: 'smooth' });
+		} else if (sidebarSelected === 'Inicio') {
+			sidebarOpen = false;
+			window.scrollTo({ top: 0, behavior: 'smooth' });
 		}
 	});
 
@@ -255,6 +261,18 @@
 	let nuevosIdx = $state(0);
 	let masVendidosIdx = $state(0);
 
+	let visibleCards = $state(4);
+	function updateVisibleCards() {
+		const w = window.innerWidth;
+		visibleCards = w <= 480 ? 1 : w <= 768 ? 2 : 4;
+		nuevosIdx = Math.min(nuevosIdx, Math.max(0, 8 - visibleCards));
+		masVendidosIdx = Math.min(masVendidosIdx, Math.max(0, masVendidos.length - visibleCards));
+	}
+	if (typeof window !== 'undefined') {
+		updateVisibleCards();
+		window.addEventListener('resize', updateVisibleCards);
+	}
+
 	let categoriasLista = $derived(['Todas', ...new Set(productos.map((p) => p.categoria))]);
 	let tabsCategorias = $derived(
 		categoriasLista.map((c, i) => ({ id: c, label: c, active: i === 0 }))
@@ -394,7 +412,9 @@
 					onclick={() => (sidebarOpen = !sidebarOpen)}
 				/>
 			</div>
-			<a href="/" class="nav-title">Tienda</a>
+			<a href="/" class="nav-title"
+				><img src="/images/logo-vibe.png" alt="ViBE.shop" class="nav-logo" /></a
+			>
 		</div>
 
 		<div class="nav-right">
@@ -562,7 +582,7 @@
 		</Modal>
 	{/if}
 
-	<section class="section">
+	<section class="section" id="categorias-section">
 		<h2 class="section-title">Algunos productos</h2>
 		<div class="tabs-wrapper">
 			<Tabs tabs={tabsCategorias} variant="linea" size="md">
@@ -580,14 +600,15 @@
 							/>
 						</div>
 						<div class="carr-viewport">
-							<div class="carr-track" style="transform: translateX(-{nuevosIdx * 25}%);">
-								{#each productosPorCategoria(tab.id as string).slice(0, 8) as producto}
+						<div class="carr-track" style="transform: translateX(-{nuevosIdx * (100 / visibleCards)}%);">
+							{#each productosPorCategoria(tab.id as string).slice(0, 8) as producto}
 									<div
 										class="carr-card"
 										role="button"
 										tabindex="0"
 										onclick={() => (selectedProduct = producto)}
-										onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (selectedProduct = producto)}
+										onkeydown={(e) =>
+											(e.key === 'Enter' || e.key === ' ') && (selectedProduct = producto)}
 										style="cursor: pointer;"
 									>
 										<div class="carr-card-img">
@@ -637,8 +658,8 @@
 								variant="secundario"
 								color="var(--text)"
 								size="sm"
-								onclick={() => (nuevosIdx = Math.min(8 - 4, nuevosIdx + 1))}
-								disabled={nuevosIdx >= 4}
+							onclick={() => (nuevosIdx = Math.max(0, Math.min(8 - visibleCards, nuevosIdx + 1)))}
+							disabled={nuevosIdx >= Math.max(0, 8 - visibleCards)}
 							/>
 						</div>
 					</div>
@@ -684,7 +705,7 @@
 			<div class="carr-viewport">
 				<div
 					class="carr-track"
-					style="transform: translateX(-{masVendidosIdx * 25}%); width: {(masVendidos.length / 4) *
+					style="transform: translateX(-{masVendidosIdx * (100 / visibleCards)}%); width: {(masVendidos.length / visibleCards) *
 						100}%;"
 				>
 					{#each masVendidos as producto}
@@ -693,7 +714,8 @@
 							role="button"
 							tabindex="0"
 							onclick={() => (selectedProduct = producto)}
-							onkeydown={(e) => (e.key === 'Enter' || e.key === ' ') && (selectedProduct = producto)}
+							onkeydown={(e) =>
+								(e.key === 'Enter' || e.key === ' ') && (selectedProduct = producto)}
 							style="cursor: pointer;"
 						>
 							<div class="carr-card-img">
@@ -742,8 +764,8 @@
 					variant="secundario"
 					color="var(--text)"
 					size="sm"
-					onclick={() => (masVendidosIdx = Math.min(masVendidos.length - 4, masVendidosIdx + 1))}
-					disabled={masVendidosIdx >= masVendidos.length - 4}
+				onclick={() => (masVendidosIdx = Math.min(Math.max(0, masVendidos.length - visibleCards), masVendidosIdx + 1))}
+				disabled={masVendidosIdx >= Math.max(0, masVendidos.length - visibleCards)}
 				/>
 			</div>
 		</div>
@@ -937,11 +959,19 @@
 		background: var(--border) !important;
 	}
 	.nav-title {
-		font-size: 1.2rem;
-		font-weight: 700;
-		color: var(--text);
+		display: flex;
+		align-items: center;
 		text-decoration: none;
-		letter-spacing: -0.02em;
+	}
+	.nav-logo {
+		height: 50px;
+		width: auto;
+		object-fit: contain;
+		display: block;
+		transition: filter 0.3s;
+	}
+	.dark .nav-logo {
+		filter: invert(1);
 	}
 	.nav-right {
 		display: flex;
@@ -1090,8 +1120,8 @@
 		.search-box {
 			width: 140px;
 		}
-		.nav-title {
-			font-size: 1rem;
+		.nav-logo {
+			height: 26px;
 		}
 	}
 	.brands-bar {

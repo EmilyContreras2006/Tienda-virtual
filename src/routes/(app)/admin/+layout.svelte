@@ -38,7 +38,7 @@
 			if (s === 'Dashboard') goto('/admin');
 			else if (s === 'Productos') goto('/admin/productos');
 			else if (s === 'Usuarios') goto('/admin/usuarios');
-			else if (s === 'Ver Tienda') goto('/tienda');
+			else if (s === 'Ver Tienda') goto('/');
 		}
 	});
 

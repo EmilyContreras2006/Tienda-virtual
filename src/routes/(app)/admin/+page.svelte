@@ -43,7 +43,7 @@
 			<p style="margin: 4px 0 0; color: #888;">Resumen general del sistema</p>
 		</div>
 		<div style="display: flex; gap: 8px;">
-			<Button text="Tienda" variant="secundario" color="#000" onclick={() => goto('/tienda')} />
+			<Button text="Tienda" variant="secundario" color="#000" onclick={() => goto('/')} />
 		</div>
 	</div>
 
