@@ -609,8 +609,11 @@
 							/>
 						</div>
 						<div class="carr-viewport">
-						<div class="carr-track" style="transform: translateX(-{nuevosIdx * (100 / visibleCards)}%);">
-							{#each productosPorCategoria(tab.id as string).slice(0, 8) as producto}
+							<div
+								class="carr-track"
+								style="transform: translateX(-{nuevosIdx * (100 / visibleCards)}%);"
+							>
+								{#each productosPorCategoria(tab.id as string).slice(0, 8) as producto}
 									<div
 										class="carr-card"
 										role="button"
@@ -667,8 +670,8 @@
 								variant="secundario"
 								color="var(--text)"
 								size="sm"
-							onclick={() => (nuevosIdx = Math.max(0, Math.min(8 - visibleCards, nuevosIdx + 1)))}
-							disabled={nuevosIdx >= Math.max(0, 8 - visibleCards)}
+								onclick={() => (nuevosIdx = Math.max(0, Math.min(8 - visibleCards, nuevosIdx + 1)))}
+								disabled={nuevosIdx >= Math.max(0, 8 - visibleCards)}
 							/>
 						</div>
 					</div>
@@ -714,8 +717,8 @@
 			<div class="carr-viewport">
 				<div
 					class="carr-track"
-					style="transform: translateX(-{masVendidosIdx * (100 / visibleCards)}%); width: {(masVendidos.length / visibleCards) *
-						100}%;"
+					style="transform: translateX(-{masVendidosIdx *
+						(100 / visibleCards)}%); width: {(masVendidos.length / visibleCards) * 100}%;"
 				>
 					{#each masVendidos as producto}
 						<div
@@ -773,8 +776,12 @@
 					variant="secundario"
 					color="var(--text)"
 					size="sm"
-				onclick={() => (masVendidosIdx = Math.min(Math.max(0, masVendidos.length - visibleCards), masVendidosIdx + 1))}
-				disabled={masVendidosIdx >= Math.max(0, masVendidos.length - visibleCards)}
+					onclick={() =>
+						(masVendidosIdx = Math.min(
+							Math.max(0, masVendidos.length - visibleCards),
+							masVendidosIdx + 1
+						))}
+					disabled={masVendidosIdx >= Math.max(0, masVendidos.length - visibleCards)}
 				/>
 			</div>
 		</div>
@@ -837,9 +844,19 @@
 				</p>
 			</div>
 			<div class="footer-col">
-				<h4 class="footer-heading">Enlaces</h4>
-				<a href="/" class="footer-link">Inicio</a>
-				<a href="/admin" class="footer-link">Panel Admin</a>
+				<h4 class="footer-heading">Redes Sociales</h4>
+				<a
+					href="https://www.instagram.com/vibe.shopp2026/"
+					class="footer-link"
+					target="_blank"
+					rel="noopener noreferrer">Instagram</a
+				>
+				<a
+					href="https://www.facebook.com/profile.php?id=61592726425792&locale=es_LA"
+					class="footer-link"
+					target="_blank"
+					rel="noopener noreferrer">Facebook</a
+				>
 			</div>
 			<div class="footer-col">
 				<h4 class="footer-heading">Contacto</h4>
